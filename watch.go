@@ -144,11 +144,15 @@ func saveConfig(cfg config) error {
 		return err
 	}
 	path := configPath()
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	// Private to the user: the file says which apps are watched and which are not.
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
 	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, append(data, '\n'), 0o644); err != nil {
+	if err := os.WriteFile(tmp, append(data, '\n'), 0o600); err != nil {
+		return err
+	}
+	if err := os.Chmod(tmp, 0o600); err != nil { // WriteFile keeps the mode of a leftover tmp file
 		return err
 	}
 	return os.Rename(tmp, path)

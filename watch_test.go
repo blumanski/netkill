@@ -62,6 +62,30 @@ func TestStableExe(t *testing.T) {
 	}
 }
 
+func TestConfigIsPrivate(t *testing.T) {
+	path := tempConfig(t)
+	// An older version left the file readable by everyone; saving tightens it.
+	if err := os.WriteFile(path, []byte("{}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path+".tmp", []byte("stale"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := saveConfig(defaultConfig()); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mode := info.Mode().Perm(); mode != 0o600 {
+		t.Errorf("settings file mode is %o, want 600", mode)
+	}
+	if _, err := loadConfig(); err != nil {
+		t.Errorf("settings no longer load: %v", err)
+	}
+}
+
 func TestParseRate(t *testing.T) {
 	cases := map[string]float64{"2MB": 2 << 20, "500KB": 500 << 10, "1.5 mb/s": 1.5 * (1 << 20),
 		"800k": 800 << 10, "1g": 1 << 30, "4096": 4096, "off": 0, "": 0, "0": 0}

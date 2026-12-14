@@ -71,8 +71,8 @@ about that app for 10 minutes.
 | `netkill limit default DOWN UP` | Limit for everything else (`off` means no limit) |
 | `netkill config` | Show the settings file |
 
-Settings live in `~/.config/netkill/config.json` and are picked up without a
-restart. The watcher runs as a login agent for your own user, not as root, and
+Settings live in `~/.config/netkill/config.json` (readable only by you) and
+are picked up without a restart. The watcher runs as a login agent for your own user, not as root, and
 logs to `~/Library/Logs/netkill.log`. It costs about 1% of one CPU core.
 
 ## Limits
@@ -82,6 +82,11 @@ logs to `~/Library/Logs/netkill.log`. It costs about 1% of one CPU core.
 - It measures bandwidth. It is not a firewall and does not tell you whether a
   connection is wanted; for that, use a tool such as LuLu or Little Snitch.
 - Killing a process owned by the system needs `sudo netkill`.
+- Just before a kill, netkill re-reads the process list and only signals
+  processes that still have the same PID and the same program path (or belong
+  to the same app). In the instant between that check and the signal, macOS
+  could in theory hand the PID to a different program; this cannot be ruled
+  out by any tool that kills by PID.
 
 ## License
 
