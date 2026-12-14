@@ -11,6 +11,8 @@ that are slowing it down.
 A single small binary with no dependencies. No root needed, no kernel
 extension, nothing leaves your Mac.
 
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ollisblitz)
+
 ## Install
 
 ```bash
